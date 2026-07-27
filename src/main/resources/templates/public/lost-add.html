@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('遗失申报')"></head>
+<body>
+    <nav th:replace="fragments/header :: navbar"></nav>
+    <aside th:replace="fragments/header :: public-sidebar"></aside>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">遗失申报</h1>
+        </div>
+        
+        <div class="card">
+            <form id="addForm">
+                <div class="row">
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">物品类别 <span style="color: #c98686;">*</span></label>
+                            <select name="category" class="form-control" required>
+                                <option value="">请选择类别</option>
+                                <option value="电子产品">电子产品</option>
+                                <option value="证件">证件</option>
+                                <option value="箱包">箱包</option>
+                                <option value="衣物">衣物</option>
+                                <option value="贵重物品">贵重物品</option>
+                                <option value="其他">其他</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">物品名称 <span style="color: #c98686;">*</span></label>
+                            <input type="text" name="itemName" class="form-control" placeholder="请输入物品名称" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">物品特征描述</label>
+                    <textarea name="description" class="form-control" placeholder="请描述物品特征，如颜色、品牌、型号等，便于工作人员匹配"></textarea>
+                </div>
+                
+                <div class="row">
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">遗失地点 <span style="color: #c98686;">*</span></label>
+                            <select name="locationId" id="locationSelect" class="form-control" required>
+                                <option value="">请选择地点</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">遗失时间</label>
+                            <input type="datetime-local" name="lostTime" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">联系人姓名</label>
+                            <input type="text" name="contactName" class="form-control" placeholder="请输入联系人姓名" 
+                                   th:value="${session.loginUser.realName}">
+                        </div>
+                    </div>
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">联系电话</label>
+                            <input type="tel" name="contactPhone" class="form-control" placeholder="请输入联系电话"
+                                   th:value="${session.loginUser.phone}">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">提交申报</button>
+                    <a th:href="@{/public/index}" class="btn">返回首页</a>
+                </div>
+            </form>
+        </div>
+    </main>
+    
+    <script th:src="@{/js/common.js}"></script>
+    <script>
+        // 加载地点下拉列表
+        function loadLocations() {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', '/location/enabled', true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    var response = JSON.parse(xhr.responseText);
+                    if (response.code === 200) {
+                        var select = document.getElementById('locationSelect');
+                        var currentType = '';
+                        response.data.forEach(function(loc) {
+                            if (loc.typeName !== currentType) {
+                                currentType = loc.typeName;
+                                var optgroup = document.createElement('optgroup');
+                                optgroup.label = currentType;
+                                select.appendChild(optgroup);
+                            }
+                            var option = document.createElement('option');
+                            option.value = loc.id;
+                            option.textContent = loc.name;
+                            select.appendChild(option);
+                        });
+                    }
+                }
+            };
+            xhr.send();
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadLocations();
+        });
+        
+        document.getElementById('addForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var data = serializeForm(this);
+            ajaxPost('/lost/add', data, function(response) {
+                showMessage(response.message, 'success');
+                setTimeout(function() {
+                    window.location.href = '/lost/my';
+                }, 1000);
+            });
+        });
+    </script>
+</body>
+</html>

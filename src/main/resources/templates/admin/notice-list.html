@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('公告管理')"></head>
+<body>
+    <nav th:replace="fragments/header :: navbar"></nav>
+    <th:block th:if="${session.loginUser.role == 1}">
+        <aside th:replace="fragments/header :: admin-sidebar"></aside>
+    </th:block>
+    <th:block th:if="${session.loginUser.role == 2}">
+        <aside th:replace="fragments/header :: staff-sidebar"></aside>
+    </th:block>
+    
+    <main class="main-content">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 class="page-title">公告管理</h1>
+            <a th:href="@{/notice/add}" class="btn btn-primary" th:if="${session.loginUser.role == 1}">发布公告</a>
+        </div>
+        
+        <!-- 搜索栏 -->
+        <div class="card">
+            <form class="search-bar" method="get" th:action="@{/notice/list}">
+                <input type="text" name="title" class="form-control" placeholder="公告标题" th:value="${title}">
+                <select name="status" class="form-control">
+                    <option value="">全部状态</option>
+                    <option value="1" th:selected="${status == 1}">已发布</option>
+                    <option value="0" th:selected="${status == 0}">已下架</option>
+                </select>
+                <button type="submit" class="btn btn-primary">搜索</button>
+                <a th:href="@{/notice/list}" class="btn">重置</a>
+            </form>
+        </div>
+        
+        <!-- 公告列表 -->
+        <div class="card">
+            <table class="table" th:if="${not #lists.isEmpty(notices)}">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>标题</th>
+                        <th>发布人</th>
+                        <th>状态</th>
+                        <th>发布时间</th>
+                        <th th:if="${session.loginUser.role == 1}">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="notice : ${notices}">
+                        <td th:text="${notice.id}">1</td>
+                        <td>
+                            <a th:href="@{/notice/detail/{id}(id=${notice.id})}" th:text="${#strings.abbreviate(notice.title, 40)}">公告标题</a>
+                        </td>
+                        <td th:text="${notice.publisherName ?: '-'}">管理员</td>
+                        <td>
+                            <span class="badge badge-success" th:if="${notice.status == 1}">已发布</span>
+                            <span class="badge badge-danger" th:if="${notice.status == 0}">已下架</span>
+                        </td>
+                        <td th:text="${#temporals.format(notice.createTime, 'yyyy-MM-dd HH:mm')}">2024-01-01</td>
+                        <td th:if="${session.loginUser.role == 1}">
+                            <a th:href="@{/notice/edit/{id}(id=${notice.id})}" class="btn btn-sm btn-info">编辑</a>
+                            <button class="btn btn-sm btn-warning" th:if="${notice.status == 1}" 
+                                    th:onclick="'updateStatus(' + ${notice.id} + ', 0)'">下架</button>
+                            <button class="btn btn-sm btn-success" th:if="${notice.status == 0}" 
+                                    th:onclick="'updateStatus(' + ${notice.id} + ', 1)'">发布</button>
+                            <button class="btn btn-sm btn-danger" th:onclick="'deleteNotice(' + ${notice.id} + ')'">删除</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="empty-state" th:if="${#lists.isEmpty(notices)}">
+                <div class="empty-state-icon">暂无数据</div>
+                <p>暂无公告</p>
+            </div>
+        </div>
+    </main>
+    
+    <script th:src="@{/js/common.js}"></script>
+    <script th:if="${session.loginUser.role == 1}">
+        function updateStatus(id, status) {
+            ajaxPost('/notice/updateStatus', {id: id, status: status}, function() {
+                location.reload();
+            });
+        }
+        
+        function deleteNotice(id) {
+            confirmAction('确定要删除该公告吗？', function() {
+                ajaxPost('/notice/delete/' + id, {}, function() {
+                    location.reload();
+                });
+            });
+        }
+    </script>
+</body>
+</html>

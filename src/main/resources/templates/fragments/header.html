@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<!-- 公共头部片段 -->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - 火车站失物招领管理系统'">火车站失物招领管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<!-- 导航栏片段 -->
+<nav th:fragment="navbar" class="navbar">
+    <a class="navbar-brand" th:href="@{/index}">火车站失物招领系统</a>
+    <div class="navbar-right">
+        <img th:src="${session.loginUser.avatar != null ? session.loginUser.avatar : 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + session.loginUser.username}" 
+             style="width: 32px; height: 32px; border-radius: 50%; margin-right: 10px; object-fit: cover;">
+        <span class="user-info" th:text="'欢迎，' + ${session.loginUser.realName}"></span>
+        <a th:href="@{/user/profile}" class="btn btn-sm" style="margin-right: 10px;">个人信息</a>
+        <a th:href="@{/logout}" class="btn btn-sm btn-danger">退出</a>
+    </div>
+</nav>
+
+<!-- 管理员侧边栏 -->
+<aside th:fragment="admin-sidebar" class="sidebar">
+    <ul class="sidebar-menu">
+        <li class="menu-title">系统管理</li>
+        <li><a th:href="@{/admin/index}">控制台</a></li>
+        <li><a th:href="@{/user/list}">用户管理</a></li>
+        <li><a th:href="@{/location/list}">地点管理</a></li>
+        <li><a th:href="@{/notice/list}">公告管理</a></li>
+        <li><a th:href="@{/statistics/overview}">数据统计</a></li>
+        <li class="menu-title">业务管理</li>
+        <li><a th:href="@{/found/list}">捡拾物品</a></li>
+        <li><a th:href="@{/lost/list}">遗失申报</a></li>
+        <li><a th:href="@{/claim/list}">认领审核</a></li>
+    </ul>
+</aside>
+
+<!-- 工作人员侧边栏 -->
+<aside th:fragment="staff-sidebar" class="sidebar">
+    <ul class="sidebar-menu">
+        <li class="menu-title">物品管理</li>
+        <li><a th:href="@{/found/list}">捡拾物品</a></li>
+        <li><a th:href="@{/found/add}">登记物品</a></li>
+        <li class="menu-title">认领管理</li>
+        <li><a th:href="@{/lost/list}">遗失申报</a></li>
+        <li><a th:href="@{/claim/list}">认领审核</a></li>
+    </ul>
+</aside>
+
+<!-- 旅客侧边栏 -->
+<aside th:fragment="public-sidebar" class="sidebar">
+    <ul class="sidebar-menu">
+        <li class="menu-title">失物招领</li>
+        <li><a th:href="@{/public/index}">首页</a></li>
+        <li><a th:href="@{/public/search}">失物查询</a></li>
+        <li><a th:href="@{/public/notices}">招领公告</a></li>
+        <li class="menu-title">我的服务</li>
+        <li><a th:href="@{/lost/add}">遗失申报</a></li>
+        <li><a th:href="@{/lost/my}">我的申报</a></li>
+        <li><a th:href="@{/claim/my}">我的认领</a></li>
+    </ul>
+</aside>
+</html>

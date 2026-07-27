@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('捡拾物品管理')"></head>
+<body>
+    <nav th:replace="fragments/header :: navbar"></nav>
+    <th:block th:if="${session.loginUser.role == 2}">
+        <aside th:replace="fragments/header :: staff-sidebar"></aside>
+    </th:block>
+    <th:block th:if="${session.loginUser.role == 1}">
+        <aside th:replace="fragments/header :: admin-sidebar"></aside>
+    </th:block>
+    
+    <main class="main-content">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 class="page-title">捡拾物品管理</h1>
+            <a th:href="@{/found/add}" class="btn btn-primary">登记物品</a>
+        </div>
+        
+        <!-- 搜索栏 -->
+        <div class="card">
+            <form class="search-bar" method="get" th:action="@{/found/list}">
+                <select name="category" class="form-control">
+                    <option value="">全部类别</option>
+                    <option value="电子产品" th:selected="${category == '电子产品'}">电子产品</option>
+                    <option value="证件" th:selected="${category == '证件'}">证件</option>
+                    <option value="箱包" th:selected="${category == '箱包'}">箱包</option>
+                    <option value="衣物" th:selected="${category == '衣物'}">衣物</option>
+                    <option value="贵重物品" th:selected="${category == '贵重物品'}">贵重物品</option>
+                    <option value="其他" th:selected="${category == '其他'}">其他</option>
+                </select>
+                <input type="text" name="itemName" class="form-control" placeholder="物品名称" th:value="${itemName}">
+                <select name="status" class="form-control">
+                    <option value="">全部状态</option>
+                    <option value="0" th:selected="${status == 0}">待存储</option>
+                    <option value="1" th:selected="${status == 1}">已存储</option>
+                    <option value="2" th:selected="${status == 2}">已认领</option>
+                    <option value="3" th:selected="${status == 3}">已过期</option>
+                </select>
+                <select name="locationId" id="locationFilter" class="form-control">
+                    <option value="">全部地点</option>
+                </select>
+                <input type="hidden" id="currentLocationId" th:value="${locationId}">
+                <button type="submit" class="btn btn-primary">搜索</button>
+                <a th:href="@{/found/list}" class="btn">重置</a>
+            </form>
+        </div>
+        
+        <!-- 物品列表 -->
+        <div class="card">
+            <table class="table" th:if="${not #lists.isEmpty(items)}">
+                <thead>
+                    <tr>
+                        <th>物品编码</th>
+                        <th>物品名称</th>
+                        <th>拾获地点</th>
+                        <th>存储位置</th>
+                        <th>图片</th>
+                        <th>状态</th>
+                        <th>登记人</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${items}">
+                        <td th:text="${item.itemCode}">FI001</td>
+                        <td th:text="${item.itemName}">手机</td>
+                        <td th:text="${item.locationName ?: item.foundLocation ?: '-'}">候车厅</td>
+                        <td th:text="${item.storageLocation ?: '-'}">A-01</td>
+                        <td>
+                            <img th:if="${item.imageUrl != null}" th:src="${item.imageUrl}" 
+                                 style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; cursor: pointer;"
+                                 onclick="window.open(this.src)">
+                            <span th:if="${item.imageUrl == null}">-</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-pending" th:if="${item.status == 0}">待存储</span>
+                            <span class="badge badge-stored" th:if="${item.status == 1}">已存储</span>
+                            <span class="badge badge-claimed" th:if="${item.status == 2}">已认领</span>
+                            <span class="badge badge-expired" th:if="${item.status == 3}">已过期</span>
+                        </td>
+                        <td th:text="${item.finderName ?: '-'}">张三</td>
+                        <td>
+                            <a th:href="@{/found/edit/{id}(id=${item.id})}" class="btn btn-sm btn-info">编辑</a>
+                            <button class="btn btn-sm btn-warning" th:if="${item.status == 0}" 
+                                    th:data-id="${item.id}"
+                                    onclick="updateStatus(this.dataset.id, 1)">入库</button>
+                            <button class="btn btn-sm btn-danger" th:data-id="${item.id}"
+                                    onclick="deleteItem(this.dataset.id)">删除</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="empty-state" th:if="${#lists.isEmpty(items)}">
+                <div class="empty-state-icon">暂无数据</div>
+                <p>暂无物品记录</p>
+            </div>
+        </div>
+    </main>
+    
+    <script th:src="@{/js/common.js}"></script>
+    <script>
+        // 加载地点筛选下拉
+        function loadLocationFilter() {
+            var currentId = document.getElementById('currentLocationId').value;
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', '/location/enabled', true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    var response = JSON.parse(xhr.responseText);
+                    if (response.code === 200) {
+                        var select = document.getElementById('locationFilter');
+                        response.data.forEach(function(loc) {
+                            var option = document.createElement('option');
+                            option.value = loc.id;
+                            option.textContent = loc.name;
+                            if (currentId && loc.id == currentId) {
+                                option.selected = true;
+                            }
+                            select.appendChild(option);
+                        });
+                    }
+                }
+            };
+            xhr.send();
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadLocationFilter();
+        });
+        
+        function updateStatus(id, status) {
+            ajaxPost('/found/updateStatus', {id: id, status: status}, function() {
+                location.reload();
+            });
+        }
+        
+        function deleteItem(id) {
+            confirmAction('确定要删除该物品吗？', function() {
+                ajaxPost('/found/delete/' + id, {}, function() {
+                    location.reload();
+                });
+            });
+        }
+    </script>
+</body>
+</html>

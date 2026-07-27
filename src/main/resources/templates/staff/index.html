@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('工作台')"></head>
+<body>
+    <nav th:replace="fragments/header :: navbar"></nav>
+    <aside th:replace="fragments/header :: staff-sidebar"></aside>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">工作台</h1>
+        </div>
+        
+        <!-- 统计卡片 -->
+        <div class="row">
+            <div class="col col-3">
+                <div class="stat-card">
+                    <div class="stat-value" th:text="${foundTotal}">0</div>
+                    <div class="stat-label">捡拾物品总数</div>
+                </div>
+            </div>
+            <div class="col col-3">
+                <div class="stat-card">
+                    <div class="stat-value" th:text="${lostTotal}">0</div>
+                    <div class="stat-label">遗失申报总数</div>
+                </div>
+            </div>
+            <div class="col col-3">
+                <div class="stat-card">
+                    <div class="stat-value" th:text="${pendingClaims}">0</div>
+                    <div class="stat-label">待审核认领</div>
+                </div>
+            </div>
+            <div class="col col-3">
+                <div class="stat-card">
+                    <div class="stat-value" th:text="${successClaims}">0</div>
+                    <div class="stat-label">认领成功数</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 快捷操作 -->
+        <div class="card mt-20">
+            <div class="card-header">
+                <h3 class="card-title">快捷操作</h3>
+            </div>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <a th:href="@{/found/add}" class="btn btn-primary">登记物品</a>
+                <a th:href="@{/found/list}" class="btn btn-info">物品列表</a>
+                <a th:href="@{/claim/list}" class="btn btn-warning">认领审核</a>
+                <a th:href="@{/lost/list}" class="btn btn-success">遗失申报</a>
+            </div>
+        </div>
+    </main>
+    
+    <script th:src="@{/js/common.js}"></script>
+</body>
+</html>

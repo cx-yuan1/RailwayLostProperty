@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('遗失申报管理')"></head>
+<body>
+    <nav th:replace="fragments/header :: navbar"></nav>
+    <th:block th:if="${session.loginUser.role == 2}">
+        <aside th:replace="fragments/header :: staff-sidebar"></aside>
+    </th:block>
+    <th:block th:if="${session.loginUser.role == 1}">
+        <aside th:replace="fragments/header :: admin-sidebar"></aside>
+    </th:block>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">遗失申报管理</h1>
+        </div>
+        
+        <!-- 搜索栏 -->
+        <div class="card">
+            <form class="search-bar" method="get" th:action="@{/lost/list}">
+                <select name="category" class="form-control">
+                    <option value="">全部类别</option>
+                    <option value="电子产品" th:selected="${category == '电子产品'}">电子产品</option>
+                    <option value="证件" th:selected="${category == '证件'}">证件</option>
+                    <option value="箱包" th:selected="${category == '箱包'}">箱包</option>
+                    <option value="衣物" th:selected="${category == '衣物'}">衣物</option>
+                    <option value="贵重物品" th:selected="${category == '贵重物品'}">贵重物品</option>
+                    <option value="其他" th:selected="${category == '其他'}">其他</option>
+                </select>
+                <input type="text" name="itemName" class="form-control" placeholder="物品名称" th:value="${itemName}">
+                <select name="status" class="form-control">
+                    <option value="">全部状态</option>
+                    <option value="0" th:selected="${status == 0}">待匹配</option>
+                    <option value="1" th:selected="${status == 1}">已匹配</option>
+                    <option value="2" th:selected="${status == 2}">已找回</option>
+                    <option value="3" th:selected="${status == 3}">已关闭</option>
+                </select>
+                <select name="locationId" id="locationFilter" class="form-control">
+                    <option value="">全部地点</option>
+                </select>
+                <input type="hidden" id="currentLocationId" th:value="${locationId}">
+                <button type="submit" class="btn btn-primary">搜索</button>
+                <a th:href="@{/lost/list}" class="btn">重置</a>
+            </form>
+        </div>
+        
+        <!-- 申报列表 -->
+        <div class="card">
+            <table class="table" th:if="${not #lists.isEmpty(items)}">
+                <thead>
+                    <tr>
+                        <th style="text-align: center;">物品名称</th>
+                        <th style="text-align: center;">类别</th>
+                        <th style="text-align: center;">遗失地点</th>
+                        <th style="text-align: center;">图片</th>
+                        <th style="text-align: center;">联系人</th>
+                        <th style="text-align: center;">状态</th>
+                        <th style="text-align: center;">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${items}">
+                        <td style="text-align: center;" th:text="${item.itemName}">手机</td>
+                        <td style="text-align: center;" th:text="${item.category}">电子产品</td>
+                        <td style="text-align: center;" th:text="${item.locationName ?: item.lostLocation ?: '-'}">候车厅</td>
+                        <td style="text-align: center;">
+                            <img th:if="${item.imageUrl != null}" th:src="${item.imageUrl}" 
+                                 style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; cursor: pointer;"
+                                 onclick="window.open(this.src)">
+                            <span th:if="${item.imageUrl == null}">-</span>
+                        </td>
+                        <td style="text-align: center;" th:text="${item.contactName ?: '-'}">张三</td>
+                        <td style="text-align: center;">
+                            <span class="badge badge-pending" th:if="${item.status == 0}">待匹配</span>
+                            <span class="badge badge-stored" th:if="${item.status == 1}">已匹配</span>
+                            <span class="badge badge-claimed" th:if="${item.status == 2}">已找回</span>
+                            <span class="badge badge-expired" th:if="${item.status == 3}">已关闭</span>
+                        </td>
+                        <td style="text-align: center;">
+                            <a th:href="@{/lost/detail/{id}(id=${item.id})}" class="btn btn-sm btn-info">详情</a>
+                            <button class="btn btn-sm btn-success" th:if="${item.status == 0}" 
+                                    th:data-id="${item.id}" th:data-category="${item.category}"
+                                    onclick="openMatchModal(this.dataset.id, this.dataset.category)">匹配物品</button>
+                            <button class="btn btn-sm btn-warning" th:if="${item.status == 1}" 
+                                    th:data-id="${item.id}"
+                                    onclick="unmatch(this.dataset.id)">取消匹配</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="empty-state" th:if="${#lists.isEmpty(items)}">
+                <div class="empty-state-icon">暂无数据</div>
+                <p>暂无遗失申报</p>
+            </div>
+        </div>
+    </main>
+    
+    <!-- 匹配物品弹窗 -->
+    <div id="matchModal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3 class="modal-title">选择匹配的捡拾物品</h3>
+                <button class="modal-close" onclick="closeModal('matchModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="currentLostId">
+                <div id="matchableItemsContainer">
+                    <p style="text-align: center; color: #718096;">加载中...</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('matchModal')">取消</button>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        .item-card {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .item-card:hover {
+            border-color: #5a9bd5;
+            background: #f8fafc;
+        }
+        .item-card img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-right: 15px;
+        }
+        .item-card .item-info {
+            flex: 1;
+        }
+        .item-card .item-name {
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+        .item-card .item-meta {
+            font-size: 13px;
+            color: #718096;
+        }
+        .item-card .btn {
+            margin-left: 10px;
+        }
+        .no-items {
+            text-align: center;
+            padding: 30px;
+            color: #718096;
+        }
+    </style>
+    
+    <script th:src="@{/js/common.js}"></script>
+    <script>
+        var currentLostId = null;
+        
+        // 加载地点筛选下拉
+        function loadLocationFilter() {
+            var currentId = document.getElementById('currentLocationId').value;
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', '/location/enabled', true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    var response = JSON.parse(xhr.responseText);
+                    if (response.code === 200) {
+                        var select = document.getElementById('locationFilter');
+                        response.data.forEach(function(loc) {
+                            var option = document.createElement('option');
+                            option.value = loc.id;
+                            option.textContent = loc.name;
+                            if (currentId && loc.id == currentId) {
+                                option.selected = true;
+                            }
+                            select.appendChild(option);
+                        });
+                    }
+                }
+            };
+            xhr.send();
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadLocationFilter();
+        });
+        
+        // 打开匹配弹窗
+        function openMatchModal(lostId, category) {
+            currentLostId = lostId;
+            document.getElementById('currentLostId').value = lostId;
+            openModal('matchModal');
+            loadMatchableItems(category);
+        }
+        
+        // 加载可匹配的物品列表
+        function loadMatchableItems(category) {
+            var container = document.getElementById('matchableItemsContainer');
+            container.innerHTML = '<p style="text-align: center; color: #718096;">加载中...</p>';
+            
+            var url = '/lost/matchable-items';
+            if (category) {
+                url += '?category=' + encodeURIComponent(category);
+            }
+            
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', url, true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    var response = JSON.parse(xhr.responseText);
+                    if (response.code === 200) {
+                        renderMatchableItems(response.data);
+                    } else {
+                        container.innerHTML = '<p class="no-items">加载失败</p>';
+                    }
+                }
+            };
+            xhr.send();
+        }
+        
+        // 渲染可匹配物品列表
+        function renderMatchableItems(items) {
+            var container = document.getElementById('matchableItemsContainer');
+            
+            if (!items || items.length === 0) {
+                container.innerHTML = '<p class="no-items">暂无可匹配的捡拾物品</p>';
+                return;
+            }
+            
+            var html = '';
+            items.forEach(function(item) {
+                var imgSrc = item.imageUrl || '/images/no-image.png';
+                html += '<div class="item-card">';
+                html += '<img src="' + imgSrc + '" onerror="this.src=\'/images/no-image.png\'">';
+                html += '<div class="item-info">';
+                html += '<div class="item-name">' + item.itemName + '</div>';
+                html += '<div class="item-meta">编码：' + item.itemCode + ' | 类别：' + item.category + '</div>';
+                html += '<div class="item-meta">拾获地点：' + (item.foundLocation || '-') + ' | 存储位置：' + (item.storageLocation || '-') + '</div>';
+                html += '</div>';
+                html += '<button class="btn btn-sm btn-primary" onclick="doMatch(' + item.id + ')">选择匹配</button>';
+                html += '</div>';
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // 执行匹配
+        function doMatch(foundId) {
+            if (!currentLostId) return;
+            
+            ajaxPost('/lost/match', {lostId: currentLostId, foundId: foundId}, function(response) {
+                closeModal('matchModal');
+                showMessage('匹配成功', 'success');
+                setTimeout(function() {
+                    location.reload();
+                }, 1000);
+            });
+        }
+        
+        // 取消匹配
+        function unmatch(id) {
+            confirmAction('确定要取消匹配吗？', function() {
+                ajaxPost('/lost/unmatch/' + id, {}, function(response) {
+                    showMessage('已取消匹配', 'success');
+                    setTimeout(function() {
+                        location.reload();
+                    }, 1000);
+                });
+            });
+        }
+    </script>
+</body>
+</html>

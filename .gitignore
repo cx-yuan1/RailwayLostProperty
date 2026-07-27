@@ -1,0 +1,19 @@
+# Build output
+target/
+
+# IDE config
+.idea/
+.vscode/
+*.iml
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Runtime/temp files
+*.tmp
+*.temp

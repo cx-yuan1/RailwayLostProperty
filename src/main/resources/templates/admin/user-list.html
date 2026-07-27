@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('用户管理')"></head>
+<body>
+    <nav th:replace="fragments/header :: navbar"></nav>
+    <aside th:replace="fragments/header :: admin-sidebar"></aside>
+    
+    <main class="main-content">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <h1 class="page-title">用户管理</h1>
+            <a th:href="@{/user/add}" class="btn btn-primary">添加用户</a>
+        </div>
+        
+        <!-- 搜索栏 -->
+        <div class="card">
+            <form class="search-bar" method="get" th:action="@{/user/list}">
+                <input type="text" name="username" class="form-control" placeholder="用户名" th:value="${username}">
+                <select name="role" class="form-control">
+                    <option value="">全部角色</option>
+                    <option value="1" th:selected="${role == 1}">管理员</option>
+                    <option value="2" th:selected="${role == 2}">工作人员</option>
+                    <option value="3" th:selected="${role == 3}">旅客</option>
+                </select>
+                <select name="status" class="form-control">
+                    <option value="">全部状态</option>
+                    <option value="1" th:selected="${status == 1}">启用</option>
+                    <option value="0" th:selected="${status == 0}">禁用</option>
+                </select>
+                <button type="submit" class="btn btn-primary">搜索</button>
+                <a th:href="@{/user/list}" class="btn">重置</a>
+            </form>
+        </div>
+        
+        <!-- 用户列表 -->
+        <div class="card">
+            <table class="table" th:if="${not #lists.isEmpty(users)}">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>头像</th>
+                        <th>用户名</th>
+                        <th>真实姓名</th>
+                        <th>联系电话</th>
+                        <th>角色</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="user : ${users}">
+                        <td th:text="${user.id}">1</td>
+                        <td>
+                            <img th:src="${user.avatar != null ? user.avatar : 'https://api.dicebear.com/7.x/avataaars/svg?seed=' + user.username}" 
+                                 style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                        </td>
+                        <td th:text="${user.username}">admin</td>
+                        <td th:text="${user.realName ?: '-'}">管理员</td>
+                        <td th:text="${user.phone ?: '-'}">138****0000</td>
+                        <td>
+                            <span class="badge badge-claimed" th:if="${user.role == 1}">管理员</span>
+                            <span class="badge badge-stored" th:if="${user.role == 2}">工作人员</span>
+                            <span class="badge badge-pending" th:if="${user.role == 3}">旅客</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-success" th:if="${user.status == 1}">启用</span>
+                            <span class="badge badge-danger" th:if="${user.status == 0}">禁用</span>
+                        </td>
+                        <td th:text="${#temporals.format(user.createTime, 'yyyy-MM-dd')}">2024-01-01</td>
+                        <td>
+                            <a th:href="@{/user/edit/{id}(id=${user.id})}" class="btn btn-sm btn-info">编辑</a>
+                            <button class="btn btn-sm btn-warning" th:onclick="'openResetPwd(' + ${user.id} + ')'">重置密码</button>
+                            <button class="btn btn-sm btn-danger" th:if="${user.id != session.loginUser.id}"
+                                    th:onclick="'deleteUser(' + ${user.id} + ')'">删除</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="empty-state" th:if="${#lists.isEmpty(users)}">
+                <div class="empty-state-icon">暂无数据</div>
+                <p>暂无用户</p>
+            </div>
+        </div>
+    </main>
+    
+    <!-- 重置密码弹窗 -->
+    <div id="resetPwdModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">重置密码</h3>
+                <button class="modal-close" onclick="closeModal('resetPwdModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="resetPwdForm">
+                    <input type="hidden" name="id" id="resetUserId">
+                    <div class="form-group">
+                        <label class="form-label">新密码</label>
+                        <input type="password" name="newPassword" class="form-control" placeholder="请输入新密码（至少6位）" required minlength="6">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('resetPwdModal')">取消</button>
+                <button class="btn btn-primary" onclick="submitResetPwd()">确认重置</button>
+            </div>
+        </div>
+    </div>
+    
+    <script th:src="@{/js/common.js}"></script>
+    <script>
+        function openResetPwd(id) {
+            document.getElementById('resetUserId').value = id;
+            openModal('resetPwdModal');
+        }
+        
+        function submitResetPwd() {
+            var data = serializeForm(document.getElementById('resetPwdForm'));
+            if (!data.newPassword || data.newPassword.length < 6) {
+                showMessage('密码长度不能少于6位', 'danger');
+                return;
+            }
+            ajaxPost('/user/resetPwd', data, function() {
+                closeModal('resetPwdModal');
+                showMessage('密码重置成功', 'success');
+            });
+        }
+        
+        function deleteUser(id) {
+            confirmAction('确定要删除该用户吗？', function() {
+                ajaxPost('/user/delete/' + id, {}, function() {
+                    location.reload();
+                });
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('添加地点')"></head>
+<body>
+    <nav th:replace="fragments/header :: navbar"></nav>
+    <aside th:replace="fragments/header :: admin-sidebar"></aside>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">添加地点</h1>
+        </div>
+        
+        <div class="card">
+            <form id="addForm">
+                <div class="form-group">
+                    <label class="form-label">地点名称 <span style="color: #c98686;">*</span></label>
+                    <input type="text" name="name" class="form-control" required placeholder="如：候车厅A区、1号站台、安检口">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">排序号</label>
+                    <input type="number" name="sortOrder" class="form-control" value="0" placeholder="数字越小越靠前">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">状态</label>
+                    <select name="status" class="form-control">
+                        <option value="1">启用</option>
+                        <option value="0">禁用</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <button type="button" class="btn btn-primary" onclick="submitForm()">保存</button>
+                    <a th:href="@{/location/list}" class="btn">返回</a>
+                </div>
+            </form>
+        </div>
+    </main>
+    
+    <script th:src="@{/js/common.js}"></script>
+    <script>
+        function submitForm() {
+            var data = serializeForm(document.getElementById('addForm'));
+            if (!data.name) {
+                showMessage('请填写地点名称', 'danger');
+                return;
+            }
+            ajaxPost('/location/add', data, function() {
+                showMessage('添加成功', 'success');
+                setTimeout(function() {
+                    window.location.href = '/location/list';
+                }, 1000);
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('添加用户')"></head>
+<body>
+    <nav th:replace="fragments/header :: navbar"></nav>
+    <aside th:replace="fragments/header :: admin-sidebar"></aside>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">添加用户</h1>
+        </div>
+        
+        <div class="card">
+            <form id="addForm">
+                <div class="row">
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">用户名 <span style="color: #c98686;">*</span></label>
+                            <input type="text" name="username" class="form-control" placeholder="请输入用户名" required>
+                        </div>
+                    </div>
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">密码 <span style="color: #c98686;">*</span></label>
+                            <div style="position: relative;">
+                                <input type="password" id="passwordInput" name="password" class="form-control" 
+                                       value="123456" required minlength="6" style="padding-right: 70px;">
+                                <button type="button" id="togglePwd" 
+                                        style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); 
+                                               background: none; border: none; color: #718096; cursor: pointer; font-size: 13px;">
+                                    显示
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">真实姓名</label>
+                            <input type="text" name="realName" class="form-control" placeholder="请输入真实姓名">
+                        </div>
+                    </div>
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">联系电话</label>
+                            <input type="tel" name="phone" class="form-control" placeholder="请输入联系电话">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">角色 <span style="color: #c98686;">*</span></label>
+                            <select name="role" class="form-control" required>
+                                <option value="1">管理员</option>
+                                <option value="2">工作人员</option>
+                                <option value="3" selected>旅客</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">状态</label>
+                            <select name="status" class="form-control">
+                                <option value="1" selected>启用</option>
+                                <option value="0">禁用</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">添加用户</button>
+                    <a th:href="@{/user/list}" class="btn">返回列表</a>
+                </div>
+            </form>
+        </div>
+    </main>
+    
+    <script th:src="@{/js/common.js}"></script>
+    <script>
+        // 显示/隐藏密码
+        document.getElementById('togglePwd').addEventListener('click', function() {
+            var pwdInput = document.getElementById('passwordInput');
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                this.textContent = '隐藏';
+            } else {
+                pwdInput.type = 'password';
+                this.textContent = '显示';
+            }
+        });
+        
+        document.getElementById('addForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var data = serializeForm(this);
+            ajaxPost('/user/add', data, function() {
+                setTimeout(function() {
+                    window.location.href = '/user/list';
+                }, 1000);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>无权限访问 - 火车站失物招领管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .denied-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #e8f4f8 0%, #d4e8ed 100%);
+        }
+        .denied-container {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            max-width: 400px;
+        }
+        .denied-icon {
+            font-size: 64px;
+            color: #e57373;
+            margin-bottom: 20px;
+        }
+        .denied-title {
+            font-size: 24px;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        .denied-message {
+            color: #718096;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .btn-back {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #5a9ab8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .btn-back:hover {
+            background: #4a8aa8;
+        }
+    </style>
+</head>
+<body>
+    <div class="denied-page">
+        <div class="denied-container">
+            <div class="denied-icon" style="font-size: 48px; color: #e57373;">X</div>
+            <h1 class="denied-title">无权限访问</h1>
+            <p class="denied-message">
+                抱歉，您没有权限访问该页面。<br>
+                请确认您的账号角色是否正确，或联系管理员获取帮助。
+            </p>
+            <a th:href="@{/index}" class="btn-back">返回首页</a>
+        </div>
+    </div>
+</body>
+</html>

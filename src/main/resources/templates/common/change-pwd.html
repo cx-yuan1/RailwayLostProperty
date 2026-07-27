@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('修改密码')"></head>
+<body>
+    <nav th:replace="fragments/header :: navbar"></nav>
+    <th:block th:if="${session.loginUser.role == 1}">
+        <aside th:replace="fragments/header :: admin-sidebar"></aside>
+    </th:block>
+    <th:block th:if="${session.loginUser.role == 2}">
+        <aside th:replace="fragments/header :: staff-sidebar"></aside>
+    </th:block>
+    <th:block th:if="${session.loginUser.role == 3}">
+        <aside th:replace="fragments/header :: public-sidebar"></aside>
+    </th:block>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">🔐 修改密码</h1>
+        </div>
+        
+        <div class="card" style="max-width: 500px;">
+            <form id="changePwdForm">
+                <div class="form-group">
+                    <label class="form-label">原密码 <span style="color: #c98686;">*</span></label>
+                    <input type="password" name="oldPassword" class="form-control" placeholder="请输入原密码" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">新密码 <span style="color: #c98686;">*</span></label>
+                    <input type="password" name="newPassword" class="form-control" placeholder="请输入新密码（至少6位）" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">确认新密码 <span style="color: #c98686;">*</span></label>
+                    <input type="password" id="confirmPassword" class="form-control" placeholder="请再次输入新密码" required>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">确认修改</button>
+                    <a th:href="@{/user/profile}" class="btn">返回</a>
+                </div>
+            </form>
+        </div>
+    </main>
+    
+    <script th:src="@{/js/common.js}"></script>
+    <script>
+        document.getElementById('changePwdForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var data = serializeForm(this);
+            var confirmPwd = document.getElementById('confirmPassword').value;
+            if (data.newPassword !== confirmPwd) {
+                showMessage('两次输入的密码不一致', 'danger');
+                return;
+            }
+            ajaxPost('/user/changePwd', data, function() {
+                showMessage('密码修改成功，请重新登录', 'success');
+                setTimeout(function() {
+                    window.location.href = '/logout';
+                }, 1500);
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('失物查询')"></head>
+<body>
+    <nav th:replace="fragments/header :: navbar"></nav>
+    <aside th:replace="fragments/header :: public-sidebar"></aside>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">失物查询</h1>
+        </div>
+        
+        <!-- 搜索栏 -->
+        <div class="card">
+            <form class="search-bar" method="get" th:action="@{/public/search}">
+                <select name="category" class="form-control">
+                    <option value="">全部类别</option>
+                    <option value="电子产品" th:selected="${category == '电子产品'}">电子产品</option>
+                    <option value="证件" th:selected="${category == '证件'}">证件</option>
+                    <option value="箱包" th:selected="${category == '箱包'}">箱包</option>
+                    <option value="衣物" th:selected="${category == '衣物'}">衣物</option>
+                    <option value="贵重物品" th:selected="${category == '贵重物品'}">贵重物品</option>
+                    <option value="其他" th:selected="${category == '其他'}">其他</option>
+                </select>
+                <input type="text" name="itemName" class="form-control" placeholder="物品名称关键词" th:value="${itemName}">
+                <button type="submit" class="btn btn-primary">搜索</button>
+                <a th:href="@{/public/search}" class="btn">重置</a>
+            </form>
+        </div>
+        
+        <!-- 物品列表 -->
+        <div class="row" th:if="${not #lists.isEmpty(items)}">
+            <div class="col col-3" th:each="item : ${items}">
+                <div class="item-card">
+                    <img th:src="${item.imageUrl != null ? item.imageUrl : '/images/no-image.png'}" 
+                         alt="物品图片" class="item-card-img">
+                    <div class="item-card-body">
+                        <div class="item-card-title" th:text="${item.itemName}">物品名称</div>
+                        <div class="item-card-info">
+                            <span class="badge badge-stored" th:text="${item.category}">类别</span>
+                        </div>
+                        <div class="item-card-info" th:text="'拾获地点：' + (${item.foundLocation} ?: '未知')">地点</div>
+                        <div class="item-card-info" th:text="'拾获时间：' + (${item.foundTime != null ? #temporals.format(item.foundTime, 'yyyy-MM-dd') : '未知'})">时间</div>
+                        <a th:href="@{/public/item/{id}(id=${item.id})}" class="btn btn-sm btn-primary mt-10">查看详情</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card" th:if="${#lists.isEmpty(items)}">
+            <div class="empty-state">
+                <div class="empty-state-icon">暂无数据</div>
+                <p>暂无可认领物品</p>
+                <p style="color: #718096; font-size: 14px;">您可以尝试修改搜索条件</p>
+            </div>
+        </div>
+    </main>
+    
+    <script th:src="@{/js/common.js}"></script>
+</body>
+</html>

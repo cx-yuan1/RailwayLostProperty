@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('个人信息')"></head>
+<body>
+    <nav th:replace="fragments/header :: navbar"></nav>
+    <th:block th:if="${session.loginUser.role == 1}">
+        <aside th:replace="fragments/header :: admin-sidebar"></aside>
+    </th:block>
+    <th:block th:if="${session.loginUser.role == 2}">
+        <aside th:replace="fragments/header :: staff-sidebar"></aside>
+    </th:block>
+    <th:block th:if="${session.loginUser.role == 3}">
+        <aside th:replace="fragments/header :: public-sidebar"></aside>
+    </th:block>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">个人信息</h1>
+        </div>
+        
+        <div class="card">
+            <form id="profileForm" enctype="multipart/form-data">
+                <input type="hidden" name="deleteAvatar" id="deleteAvatarFlag" value="false">
+                
+                <div class="row">
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">用户名</label>
+                            <input type="text" class="form-control" th:value="${user.username}" disabled>
+                        </div>
+                    </div>
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">角色</label>
+                            <input type="text" class="form-control" th:value="${user.roleName}" disabled>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">真实姓名</label>
+                            <input type="text" name="realName" class="form-control" th:value="${user.realName}">
+                        </div>
+                    </div>
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">联系电话</label>
+                            <input type="tel" name="phone" class="form-control" th:value="${user.phone}">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 头像区域 -->
+                <div class="form-group">
+                    <label class="form-label">头像</label>
+                    <div class="avatar-box">
+                        <div class="avatar-display" id="avatarDisplay">
+                            <img th:src="${user.avatar}" id="currentAvatar" class="avatar-img" 
+                                 th:if="${user.avatar}" onerror="handleAvatarError(this)">
+                            <img id="previewAvatar" class="avatar-img" style="display:none">
+                            <div class="avatar-placeholder" id="avatarPlaceholder" 
+                                 th:style="${user.avatar} ? 'display:none' : ''">
+                                <span>+</span>
+                            </div>
+                            <div class="avatar-overlay" id="avatarOverlay">
+                                <span>更换</span>
+                            </div>
+                        </div>
+                        <input type="file" name="avatarFile" id="avatarFile" accept="image/*" style="display:none">
+                        <div class="avatar-actions">
+                            <button type="button" class="btn btn-sm" onclick="selectAvatar()">选择图片</button>
+                            <button type="button" class="btn btn-sm btn-danger" id="removeAvatarBtn" 
+                                    th:style="${user.avatar} ? '' : 'display:none'" onclick="removeAvatar()">删除头像</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">保存修改</button>
+                    <a th:href="@{/user/changePwd}" class="btn btn-warning">修改密码</a>
+                </div>
+            </form>
+        </div>
+    </main>
+    
+    <style>
+        .avatar-box { display: flex; align-items: center; gap: 20px; }
+        .avatar-display {
+            position: relative; width: 100px; height: 100px;
+            border-radius: 50%; overflow: hidden; cursor: pointer;
+            border: 2px solid #e2e8f0; background: #f5f7fa;
+        }
+        .avatar-img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .avatar-placeholder {
+            width: 100%; height: 100%; display: flex;
+            align-items: center; justify-content: center;
+            font-size: 36px; color: #a0aec0;
+        }
+        .avatar-overlay {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); display: none;
+            align-items: center; justify-content: center;
+            color: white; font-size: 14px;
+        }
+        .avatar-display:hover .avatar-overlay { display: flex; }
+        .avatar-actions { display: flex; flex-direction: column; gap: 8px; }
+    </style>
+    
+    <script th:src="@{/js/common.js}"></script>
+    <script>
+        var avatarFile = document.getElementById('avatarFile');
+        var currentAvatar = document.getElementById('currentAvatar');
+        var previewAvatar = document.getElementById('previewAvatar');
+        var avatarPlaceholder = document.getElementById('avatarPlaceholder');
+        var removeBtn = document.getElementById('removeAvatarBtn');
+        var deleteFlag = document.getElementById('deleteAvatarFlag');
+        
+        // 头像加载失败处理
+        function handleAvatarError(img) {
+            console.log('头像加载失败: ' + img.src);
+            img.style.display = 'none';
+            avatarPlaceholder.style.display = 'flex';
+            removeBtn.style.display = 'none';
+        }
+        
+        // 点击头像区域选择图片
+        document.getElementById('avatarDisplay').onclick = function() {
+            selectAvatar();
+        };
+        
+        function selectAvatar() {
+            avatarFile.click();
+        }
+        
+        // 选择图片后预览
+        avatarFile.onchange = function() {
+            if (this.files && this.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    previewAvatar.src = e.target.result;
+                    previewAvatar.style.display = 'block';
+                    if (currentAvatar) currentAvatar.style.display = 'none';
+                    avatarPlaceholder.style.display = 'none';
+                    removeBtn.style.display = 'inline-block';
+                    deleteFlag.value = 'false';
+                };
+                reader.readAsDataURL(this.files[0]);
+            }
+        };
+        
+        // 删除头像
+        function removeAvatar() {
+            avatarFile.value = '';
+            previewAvatar.style.display = 'none';
+            previewAvatar.src = '';
+            if (currentAvatar) currentAvatar.style.display = 'none';
+            avatarPlaceholder.style.display = 'flex';
+            removeBtn.style.display = 'none';
+            deleteFlag.value = 'true';
+        }
+        
+        // 表单提交
+        document.getElementById('profileForm').onsubmit = function(e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+            
+            // 如果选择了新图片，不需要删除标志
+            if (avatarFile.files.length > 0) {
+                formData.set('deleteAvatar', 'false');
+            }
+            
+            var xhr = new XMLHttpRequest();
+            xhr.open('POST', '/user/profile', true);
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    var res = JSON.parse(xhr.responseText);
+                    if (res.code === 200) {
+                        showMessage('保存成功', 'success');
+                        setTimeout(function() { location.reload(); }, 1000);
+                    } else {
+                        showMessage(res.message, 'danger');
+                    }
+                }
+            };
+            xhr.send(formData);
+        };
+    </script>
+</body>
+</html>

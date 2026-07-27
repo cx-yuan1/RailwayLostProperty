@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('物品详情')"></head>
+<body>
+    <nav th:replace="fragments/header :: navbar"></nav>
+    <aside th:replace="fragments/header :: public-sidebar"></aside>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">物品详情</h1>
+        </div>
+        
+        <div class="card" th:if="${item != null}">
+            <div class="row">
+                <div class="col col-4">
+                    <img th:src="${item.imageUrl != null ? item.imageUrl : '/images/no-image.png'}" 
+                         alt="物品图片" style="width: 100%; border-radius: 8px;">
+                </div>
+                <div class="col col-8">
+                    <h2 th:text="${item.itemName}" style="margin-bottom: 15px;">物品名称</h2>
+                    <table class="table" style="text-align: left;">
+                        <tr>
+                            <td style="width: 120px; color: #718096;">物品编码</td>
+                            <td th:text="${item.itemCode}">FI001</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #718096;">物品类别</td>
+                            <td th:text="${item.category}">电子产品</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #718096;">拾获地点</td>
+                            <td th:text="${item.foundLocation ?: '未知'}">候车厅</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #718096;">拾获时间</td>
+                            <td th:text="${item.foundTime != null ? #temporals.format(item.foundTime, 'yyyy-MM-dd HH:mm') : '未知'}">2024-01-01</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #718096;">物品特征</td>
+                            <td th:text="${item.description ?: '无'}">物品描述</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #718096;">当前状态</td>
+                            <td>
+                                <span class="badge badge-stored" th:if="${item.status == 1}">可认领</span>
+                                <span class="badge badge-claimed" th:if="${item.status == 2}">已认领</span>
+                            </td>
+                        </tr>
+                    </table>
+                    
+                    <div class="mt-20" th:if="${item.status == 1}">
+                        <button class="btn btn-primary" onclick="openModal('claimModal')">申请认领</button>
+                        <a th:href="@{/public/search}" class="btn">返回列表</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card" th:if="${item == null}">
+            <div class="empty-state">
+                <div class="empty-state-icon">暂无数据</div>
+                <p>物品不存在或已被删除</p>
+            </div>
+        </div>
+    </main>
+    
+    <!-- 认领申请弹窗 -->
+    <div id="claimModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">申请认领</h3>
+                <button class="modal-close" onclick="closeModal('claimModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="claimForm">
+                    <input type="hidden" name="foundItemId" th:value="${item?.id}">
+                    <input type="hidden" name="imageUrl" id="claimImageUrl">
+                    <div class="form-group">
+                        <label class="form-label">凭证图片 <span style="color: #c98686;">*</span></label>
+                        <div class="image-upload-area" onclick="document.getElementById('claimImageInput').click()">
+                            <img id="claimImagePreview" src="/images/no-image.png" alt="点击上传图片" 
+                                 style="max-width: 200px; max-height: 150px; border-radius: 4px;">
+                            <p style="color: #718096; font-size: 13px; margin-top: 8px;">点击上传凭证图片（如购买凭证、物品照片等）</p>
+                        </div>
+                        <input type="file" id="claimImageInput" accept="image/*" style="display: none;" onchange="uploadClaimImage(this)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">认领说明 <span style="color: #c98686;">*</span></label>
+                        <textarea name="claimReason" class="form-control" required
+                                  placeholder="请详细描述您丢失物品的特征，以便工作人员核实（如颜色、品牌、内含物品等）"></textarea>
+                    </div>
+                    <p style="color: #718096; font-size: 13px;">
+                        提示：请上传能证明物品归属的凭证图片，并如实填写认领说明。
+                    </p>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('claimModal')">取消</button>
+                <button class="btn btn-primary" onclick="submitClaim()">提交申请</button>
+            </div>
+        </div>
+    </div>
+    
+    <style>
+        .image-upload-area {
+            border: 2px dashed #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .image-upload-area:hover {
+            border-color: #5a9bd5;
+        }
+    </style>
+    
+    <script th:src="@{/js/common.js}"></script>
+    <script>
+        function uploadClaimImage(input) {
+            if (input.files && input.files[0]) {
+                var formData = new FormData();
+                formData.append('file', input.files[0]);
+                
+                var xhr = new XMLHttpRequest();
+                xhr.open('POST', '/found/upload', true);
+                xhr.onreadystatechange = function() {
+                    if (xhr.readyState === 4) {
+                        if (xhr.status === 200) {
+                            var response = JSON.parse(xhr.responseText);
+                            if (response.code === 200) {
+                                document.getElementById('claimImageUrl').value = response.data;
+                                document.getElementById('claimImagePreview').src = response.data;
+                            } else {
+                                showMessage(response.message || '上传失败', 'danger');
+                            }
+                        } else {
+                            showMessage('上传失败', 'danger');
+                        }
+                    }
+                };
+                xhr.send(formData);
+            }
+        }
+        
+        function submitClaim() {
+            var data = serializeForm(document.getElementById('claimForm'));
+            if (!data.imageUrl || data.imageUrl.trim() === '') {
+                showMessage('请上传凭证图片', 'danger');
+                return;
+            }
+            if (!data.claimReason || data.claimReason.trim() === '') {
+                showMessage('请填写认领说明', 'danger');
+                return;
+            }
+            ajaxPost('/claim/apply', data, function(response) {
+                closeModal('claimModal');
+                showMessage(response.message, 'success');
+                setTimeout(function() {
+                    window.location.href = '/claim/my';
+                }, 1500);
+            });
+        }
+    </script>
+</body>
+</html>

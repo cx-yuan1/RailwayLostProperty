@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('编辑物品')"></head>
+<body>
+    <nav th:replace="fragments/header :: navbar"></nav>
+    <th:block th:if="${session.loginUser.role == 2}">
+        <aside th:replace="fragments/header :: staff-sidebar"></aside>
+    </th:block>
+    <th:block th:if="${session.loginUser.role == 1}">
+        <aside th:replace="fragments/header :: admin-sidebar"></aside>
+    </th:block>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">✏️ 编辑物品信息</h1>
+        </div>
+        
+        <div class="card">
+            <form id="editForm" enctype="multipart/form-data">
+                <input type="hidden" name="id" th:value="${item.id}">
+                
+                <div class="row">
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">物品编码</label>
+                            <input type="text" class="form-control" th:value="${item.itemCode}" disabled>
+                        </div>
+                    </div>
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">当前状态</label>
+                            <select name="status" class="form-control">
+                                <option value="0" th:selected="${item.status == 0}">待存储</option>
+                                <option value="1" th:selected="${item.status == 1}">已存储</option>
+                                <option value="2" th:selected="${item.status == 2}">已认领</option>
+                                <option value="3" th:selected="${item.status == 3}">已过期</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">物品类别 <span style="color: #c98686;">*</span></label>
+                            <select name="category" class="form-control" required>
+                                <option value="电子产品" th:selected="${item.category == '电子产品'}">电子产品</option>
+                                <option value="证件" th:selected="${item.category == '证件'}">证件</option>
+                                <option value="箱包" th:selected="${item.category == '箱包'}">箱包</option>
+                                <option value="衣物" th:selected="${item.category == '衣物'}">衣物</option>
+                                <option value="贵重物品" th:selected="${item.category == '贵重物品'}">贵重物品</option>
+                                <option value="其他" th:selected="${item.category == '其他'}">其他</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">物品名称 <span style="color: #c98686;">*</span></label>
+                            <input type="text" name="itemName" class="form-control" th:value="${item.itemName}" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">物品特征描述</label>
+                    <textarea name="description" class="form-control" th:text="${item.description}"></textarea>
+                </div>
+                
+                <div class="row">
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">拾获地点 <span style="color: #c98686;">*</span></label>
+                            <select name="locationId" id="locationSelect" class="form-control" required>
+                                <option value="">请选择地点</option>
+                            </select>
+                            <input type="hidden" id="currentLocationId" th:value="${item.locationId}">
+                        </div>
+                    </div>
+                    <div class="col col-6">
+                        <div class="form-group">
+                            <label class="form-label">存储位置</label>
+                            <input type="text" name="storageLocation" class="form-control" th:value="${item.storageLocation}">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group" th:if="${item.imageUrl}">
+                    <label class="form-label">当前图片</label>
+                    <div>
+                        <img th:src="${item.imageUrl}" style="max-width: 200px; border-radius: 4px;">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">更换图片</label>
+                    <input type="file" name="imageFile" class="form-control" accept="image/*">
+                </div>
+                
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">保存修改</button>
+                    <a th:href="@{/found/list}" class="btn">返回列表</a>
+                </div>
+            </form>
+        </div>
+    </main>
+    
+    <script th:src="@{/js/common.js}"></script>
+    <script>
+        // 加载地点下拉列表
+        function loadLocations() {
+            var currentId = document.getElementById('currentLocationId').value;
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', '/location/enabled', true);
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    var response = JSON.parse(xhr.responseText);
+                    if (response.code === 200) {
+                        var select = document.getElementById('locationSelect');
+                        response.data.forEach(function(loc) {
+                            var option = document.createElement('option');
+                            option.value = loc.id;
+                            option.textContent = loc.name;
+                            if (currentId && loc.id == currentId) {
+                                option.selected = true;
+                            }
+                            select.appendChild(option);
+                        });
+                    }
+                }
+            };
+            xhr.send();
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadLocations();
+        });
+        
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            submitFormWithFile(this, '/found/edit', function() {
+                setTimeout(function() {
+                    window.location.href = '/found/list';
+                }, 1000);
+            });
+        });
+    </script>
+</body>
+</html>

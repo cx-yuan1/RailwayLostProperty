@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 火车站失物招领管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div class="login-page">
+        <div class="login-box">
+            <h1 class="login-title">旅客注册</h1>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label class="form-label">用户名 <span style="color: #c98686;">*</span></label>
+                    <input type="text" name="username" class="form-control" placeholder="请输入用户名" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">密码 <span style="color: #c98686;">*</span></label>
+                    <input type="password" name="password" class="form-control" placeholder="请输入密码（至少6位）" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">真实姓名 <span style="color: #c98686;">*</span></label>
+                    <input type="text" name="realName" class="form-control" placeholder="请输入真实姓名" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">联系电话</label>
+                    <input type="tel" name="phone" class="form-control" placeholder="请输入联系电话">
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">注 册</button>
+                </div>
+                <div class="text-center">
+                    <span style="color: #718096;">已有账号？</span>
+                    <a th:href="@{/login}">立即登录</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script th:src="@{/js/common.js}"></script>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var data = serializeForm(this);
+            ajaxPost('/register', data, function(response) {
+                showMessage(response.message, 'success');
+                setTimeout(function() {
+                    window.location.href = '/login';
+                }, 1500);
+            });
+        });
+    </script>
+</body>
+</html>

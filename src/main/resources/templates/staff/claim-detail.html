@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('认领详情')"></head>
+<body>
+    <nav th:replace="fragments/header :: navbar"></nav>
+    <th:block th:if="${session.loginUser.role == 2}">
+        <aside th:replace="fragments/header :: staff-sidebar"></aside>
+    </th:block>
+    <th:block th:if="${session.loginUser.role == 1}">
+        <aside th:replace="fragments/header :: admin-sidebar"></aside>
+    </th:block>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">认领详情</h1>
+        </div>
+        
+        <div class="row" th:if="${record != null}">
+            <div class="col col-6">
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: 15px;">物品信息</h3>
+                    <table class="table" style="text-align: left;">
+                        <tr>
+                            <td style="width: 100px; color: #718096;">物品编码</td>
+                            <td th:text="${record.foundItem?.itemCode ?: '-'}">FI001</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #718096;">物品名称</td>
+                            <td th:text="${record.foundItem?.itemName ?: '-'}">手机</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #718096;">物品类别</td>
+                            <td th:text="${record.foundItem?.category ?: '-'}">电子产品</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="col col-6">
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom: 15px;">认领信息</h3>
+                    <table class="table" style="text-align: left;">
+                        <tr>
+                            <td style="width: 100px; color: #718096;">认领人</td>
+                            <td th:text="${record.claimerName}">李四</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #718096;">申请时间</td>
+                            <td th:text="${#temporals.format(record.createTime, 'yyyy-MM-dd HH:mm')}">时间</td>
+                        </tr>
+                        <tr>
+                            <td style="color: #718096;">当前状态</td>
+                            <td>
+                                <span class="badge badge-pending" th:if="${record.status == 0}">待审核</span>
+                                <span class="badge badge-success" th:if="${record.status == 1}">审核通过</span>
+                                <span class="badge badge-danger" th:if="${record.status == 2}">审核拒绝</span>
+                                <span class="badge badge-claimed" th:if="${record.status == 3}">已领取</span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card" th:if="${record != null}">
+            <h3 class="card-title" style="margin-bottom: 15px;">认领说明</h3>
+            <p th:text="${record.claimReason ?: '无'}">认领说明内容</p>
+        </div>
+        
+        <div class="card" th:if="${record != null && record.reviewRemark != null}">
+            <h3 class="card-title" style="margin-bottom: 15px;">审核备注</h3>
+            <p th:text="${record.reviewRemark}">审核备注</p>
+            <p style="color: #718096; font-size: 13px;">
+                审核人：<span th:text="${record.reviewerName ?: '-'}"></span> | 
+                审核时间：<span th:text="${record.reviewTime != null ? #temporals.format(record.reviewTime, 'yyyy-MM-dd HH:mm') : '-'}"></span>
+            </p>
+        </div>
+        
+        <div class="mt-20">
+            <a th:href="@{/claim/list}" class="btn">← 返回列表</a>
+        </div>
+    </main>
+    
+    <script th:src="@{/js/common.js}"></script>
+</body>
+</html>

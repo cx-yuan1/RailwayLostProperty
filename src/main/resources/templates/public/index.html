@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('首页')"></head>
+<body>
+    <nav th:replace="fragments/header :: navbar"></nav>
+    <aside th:replace="fragments/header :: public-sidebar"></aside>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">欢迎使用火车站失物招领系统</h1>
+        </div>
+        
+        <!-- 公告区域 -->
+        <div class="card" th:if="${not #lists.isEmpty(notices)}">
+            <div class="card-header">
+                <h3 class="card-title">最新公告</h3>
+            </div>
+            <div th:each="notice, stat : ${notices}" th:if="${stat.index < 3}">
+                <div style="padding: 10px 0; border-bottom: 1px solid #e2e8f0;">
+                    <a th:href="@{/notice/detail/{id}(id=${notice.id})}" th:text="${notice.title}"></a>
+                    <span style="float: right; color: #718096; font-size: 13px;" 
+                          th:text="${#temporals.format(notice.createTime, 'yyyy-MM-dd')}"></span>
+                </div>
+            </div>
+            <div class="mt-10">
+                <a th:href="@{/public/notices}">查看全部公告 →</a>
+            </div>
+        </div>
+        
+        <!-- 快捷入口 -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">快捷服务</h3>
+            </div>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <a th:href="@{/public/search}" class="btn btn-primary">查询失物</a>
+                <a th:href="@{/lost/add}" class="btn btn-warning">遗失申报</a>
+                <a th:href="@{/claim/my}" class="btn btn-info">我的认领</a>
+            </div>
+        </div>
+        
+        <!-- 最新可认领物品 -->
+        <div class="card">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title">最新可认领物品</h3>
+                <a th:href="@{/public/search}">查看更多 →</a>
+            </div>
+            <div class="row" th:if="${not #lists.isEmpty(items)}">
+                <div class="col col-3" th:each="item, stat : ${items}" th:if="${stat.index < 8}">
+                    <div class="item-card">
+                        <img th:src="${item.imageUrl != null ? item.imageUrl : '/images/no-image.png'}" 
+                             alt="物品图片" class="item-card-img">
+                        <div class="item-card-body">
+                            <div class="item-card-title" th:text="${item.itemName}">物品名称</div>
+                            <div class="item-card-info">
+                                <span th:text="${item.category}">类别</span>
+                            </div>
+                            <div class="item-card-info" th:text="'拾获地点：' + ${item.foundLocation}">地点</div>
+                            <a th:href="@{/public/item/{id}(id=${item.id})}" class="btn btn-sm btn-primary mt-10">查看详情</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(items)}">
+                <div class="empty-state-icon">暂无数据</div>
+                <p>暂无可认领物品</p>
+            </div>
+        </div>
+    </main>
+    
+    <script th:src="@{/js/common.js}"></script>
+</body>
+</html>

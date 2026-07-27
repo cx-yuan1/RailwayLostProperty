@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 火车站失物招领管理系统</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #e8f4f8 0%, #d4e8ed 100%);
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 40px;
+        }
+
+        .login-title {
+            text-align: center;
+            font-size: 22px;
+            color: #2d3748;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+            box-sizing: border-box;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #5a9ab8;
+        }
+
+        /* 身份选择按钮组 */
+        .role-selector {
+            margin-bottom: 20px;
+        }
+
+        .role-selector-label {
+            display: block;
+            margin-bottom: 10px;
+            color: #4a5568;
+            font-size: 14px;
+        }
+
+        .role-btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .role-btn {
+            flex: 1;
+            padding: 12px 8px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: #4a5568;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .role-btn:hover {
+            border-color: #5a9ab8;
+            background: #f0f7fa;
+        }
+
+        .role-btn.active {
+            border-color: #5a9ab8;
+            background: #e8f4f8;
+            color: #2d6a7a;
+            font-weight: 500;
+        }
+
+        /* 登录按钮 */
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: #5a9ab8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            background: #4a8aa8;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .register-link a {
+            color: #5a9ab8;
+            text-decoration: none;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-page">
+        <div class="login-container">
+            <div class="login-box">
+                <h1 class="login-title">火车站失物招领系统</h1>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label">用户名</label>
+                        <input type="text" name="username" id="username" class="form-control" placeholder="请输入用户名"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">密码</label>
+                        <div style="position: relative;">
+                            <input type="password" name="password" id="password" class="form-control"
+                                placeholder="请输入密码" value="123456" required style="padding-right: 60px;">
+                            <div id="togglePwd"
+                                style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #718096; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;">
+                                <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                    fill="currentColor" style="width: 100%; height: 100%; display: block;">
+                                    <path
+                                        d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" />
+                                </svg>
+                                <svg id="eyeSlashIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                                    fill="currentColor" style="width: 100%; height: 100%; display: none;">
+                                    <path
+                                        d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46A11.804 11.804 0 0 0 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78 3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 身份选择 -->
+                    <div class="role-selector">
+                        <label class="role-selector-label">选择登录身份</label>
+                        <div class="role-btn-group">
+                            <div class="role-btn active" data-role="1" onclick="selectRole(this)">管理员</div>
+                            <div class="role-btn" data-role="2" onclick="selectRole(this)">工作人员</div>
+                            <div class="role-btn" data-role="3" onclick="selectRole(this)">旅客</div>
+                        </div>
+                        <input type="hidden" name="expectedRole" id="expectedRole" value="1">
+                    </div>
+
+                    <!-- 登录按钮 -->
+                    <button type="submit" class="btn-login">登 录</button>
+                </form>
+
+                <div class="register-link">
+                    还没有账号？<a th:href="@{/register}">立即注册</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script th:src="@{/js/common.js}"></script>
+    <script>
+        // 显示/隐藏密码
+        document.getElementById('togglePwd').addEventListener('click', function () {
+            var pwdInput = document.getElementById('password');
+            var eyeIcon = document.getElementById('eyeIcon');
+            var eyeSlashIcon = document.getElementById('eyeSlashIcon');
+
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                eyeIcon.style.display = 'none';
+                eyeSlashIcon.style.display = 'block';
+            } else {
+                pwdInput.type = 'password';
+                eyeIcon.style.display = 'block';
+                eyeSlashIcon.style.display = 'none';
+            }
+        });
+
+        // 选择身份
+        function selectRole(btn) {
+            // 移除所有active
+            document.querySelectorAll('.role-btn').forEach(function (b) {
+                b.classList.remove('active');
+            });
+            // 添加active
+            btn.classList.add('active');
+            // 设置隐藏字段值
+            document.getElementById('expectedRole').value = btn.getAttribute('data-role');
+        }
+
+        // 表单提交
+        document.getElementById('loginForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var data = serializeForm(this);
+
+            ajaxPost('/login', data, function (response) {
+                showMessage('登录成功', 'success');
+                setTimeout(function () {
+                    var role = response.data.role;
+                    if (role === 1) {
+                        window.location.href = '/admin/index';
+                    } else if (role === 2) {
+                        window.location.href = '/staff/index';
+                    } else {
+                        window.location.href = '/public/index';
+                    }
+                }, 500);
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('招领公告')"></head>
+<body>
+    <nav th:replace="fragments/header :: navbar"></nav>
+    <aside th:replace="fragments/header :: public-sidebar"></aside>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">招领公告</h1>
+        </div>
+        
+        <div th:if="${not #lists.isEmpty(notices)}">
+            <div class="card" th:each="notice : ${notices}">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <h3 style="font-size: 18px;">
+                        <a th:href="@{/notice/detail/{id}(id=${notice.id})}" th:text="${notice.title}">公告标题</a>
+                    </h3>
+                    <span style="color: #718096; font-size: 13px;" 
+                          th:text="${#temporals.format(notice.createTime, 'yyyy-MM-dd HH:mm')}">2024-01-01</span>
+                </div>
+                <p style="color: #718096;" th:text="${#strings.abbreviate(notice.content, 200)}">公告内容摘要</p>
+                <div class="mt-10">
+                    <a th:href="@{/notice/detail/{id}(id=${notice.id})}">阅读全文 →</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card" th:if="${#lists.isEmpty(notices)}">
+            <div class="empty-state">
+                <div class="empty-state-icon">暂无数据</div>
+                <p>暂无公告</p>
+            </div>
+        </div>
+    </main>
+    
+    <script th:src="@{/js/common.js}"></script>
+</body>
+</html>

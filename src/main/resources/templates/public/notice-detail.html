@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/header :: head('公告详情')"></head>
+<body>
+    <nav th:replace="fragments/header :: navbar"></nav>
+    <aside th:replace="fragments/header :: public-sidebar"></aside>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1 class="page-title">公告详情</h1>
+        </div>
+        
+        <div class="card" th:if="${notice != null}">
+            <h2 th:text="${notice.title}" style="margin-bottom: 15px;">公告标题</h2>
+            <div style="color: #718096; font-size: 14px; margin-bottom: 20px;">
+                <span th:text="'发布时间：' + ${#temporals.format(notice.createTime, 'yyyy-MM-dd HH:mm')}"></span>
+                <span th:text="' | 发布人：' + (${notice.publisherName} ?: '系统')"></span>
+            </div>
+            <div style="line-height: 1.8; white-space: pre-wrap;" th:text="${notice.content}">公告内容</div>
+            <div class="mt-20">
+                <a th:href="@{/public/notices}" class="btn">← 返回公告列表</a>
+            </div>
+        </div>
+    </main>
+    
+    <script th:src="@{/js/common.js}"></script>
+</body>
+</html>
