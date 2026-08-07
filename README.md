@@ -2,7 +2,7 @@
 
 # 获取方式---本文件是项目的部分文件，有需要可看【煮页】
 
-# 联系🐧: 3660038549
+# 联系🐧: 3660038549（毕业设计-论文）
 
 <br>
 
@@ -64,87 +64,6 @@ IDEA 编译器：推荐使用 IntelliJ IDEA 导入后端项目
 8、实现公告管理，管理员可新增、编辑、删除、发布或下架公告内容；
 
 9、实现数据统计，后台可统计用户数量、捡拾物品数量、遗失申报数量、认领记录数量等核心业务数据。
-
-#### 后端启动方式
-
-1. 创建数据库 `lost_found_db`。
-
-2. 导入项目根目录下的 `火车站失物招领.sql`。
-
-3. 修改 `src/main/resources/application.yml` 中的 MySQL 连接配置：
-
-```yaml
-spring:
-  datasource:
-    url: jdbc:mysql://localhost:3306/lost_found_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
-    username: root
-    password: 123456
-```
-
-4. 使用 IDEA 打开项目，等待 Maven 依赖下载完成。
-
-5. 启动 `src/main/java/com/station/lostfound/LostFoundApplication.java`。
-
-6. 浏览器访问：`http://localhost:8080/`
-
-也可以在项目根目录使用 Maven 命令启动：
-
-```bash
-mvn spring-boot:run
-```
-
-#### 默认后台账户密码
-
-[管理员]
-
-账号：`admin`
-
-密码：`admin123`
-
-[工作人员]
-
-账号：`staff`
-
-密码：`staff123`
-
-账号：`staff2`
-
-密码：`staff123`
-
-[旅客]
-
-账号：`user1`
-
-密码：`123456`
-
-账号：`user2`
-
-密码：`123456`
-
-#### 主要访问地址
-
-| 地址 | 说明 |
-|:---|:---|
-| `/` 或 `/index` | 系统首页，根据登录角色跳转 |
-| `/login` | 用户登录 |
-| `/register` | 旅客注册 |
-| `/admin/index` | 管理员控制台 |
-| `/staff/index` | 工作人员工作台 |
-| `/public/index` | 旅客首页 |
-| `/public/search` | 失物招领查询 |
-| `/public/notices` | 招领公告列表 |
-
-#### 核心模块
-
-| 模块 | 功能说明 |
-|:---|:---|
-| 用户管理 | 用户新增、编辑、删除、密码重置、启用禁用 |
-| 地点管理 | 维护车站地点、排序、状态 |
-| 捡拾物品管理 | 登记、编辑、删除、详情查看、状态更新、图片上传 |
-| 遗失申报管理 | 旅客申报、申报列表、详情查看、关闭申报、匹配处理 |
-| 认领审核管理 | 认领申请、审核处理、发放确认、我的认领 |
-| 公告管理 | 公告新增、编辑、删除、发布状态维护 |
-| 数据统计 | 统计用户、物品、申报、认领等数据 |
 
 #### 项目结构
 
